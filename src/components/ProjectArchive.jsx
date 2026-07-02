@@ -108,7 +108,7 @@ const ProjectArchive = ({ onBack, onNext }) => {
                     <div className="absolute inset-0 bg-gradient-to-br from-[#3E2723]/20 to-transparent mix-blend-screen"></div>
                     
                     <img 
-                        src="/yip.gif" 
+                        src="/gift.png" 
                         alt="The Archive Vinyl" 
                         className="w-full max-w-[600px] h-auto object-contain drop-shadow-[0_0_40px_rgba(255,255,255,0.1)] hover:scale-105 transition-transform duration-1000"
                     />

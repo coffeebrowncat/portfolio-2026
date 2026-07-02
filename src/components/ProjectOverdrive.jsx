@@ -1,176 +1,193 @@
-﻿import { motion, useScroll, useTransform } from 'framer-motion';
-import { useRef } from 'react';
+﻿import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
 
-const ProjectOverdrive = ({ onBack, onNext }) => {
-    const containerRef = useRef(null);
-    const { scrollYProgress } = useScroll({ target: containerRef });
+// --- INTERACTIVE WIDGET: THE STRESS TEST ---
+// This lets users physically "spawn" entities to understand what an engine does.
+const EngineSimulator = () => {
+    const [entities, setEntities] = useState([]);
 
-    // Parallax effect for the hero image
-    const y = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
+    const spawnEntity = () => {
+        if (entities.length > 50) return; // Cap it so it doesn't break their browser
+        const newEntity = {
+            id: Date.now() + Math.random(),
+            x: Math.random() * 80 + 10, // Random X %
+            y: Math.random() * 80 + 10, // Random Y %
+            scale: Math.random() * 0.5 + 0.5
+        };
+        setEntities([...entities, newEntity]);
+    };
+
+    const clearEngine = () => setEntities([]);
 
     return (
-        <div ref={containerRef} className="bg-black text-white min-h-screen font-sans selection:bg-[#500000] selection:text-white relative">
-
-            {/* --- GRAIN OVERLAY --- */}
-            <div className="fixed inset-0 opacity-[0.05] pointer-events-none z-50"
-                style={{ backgroundImage: 'url("https://grainy-gradients.vercel.app/noise.svg")' }}>
+        <div className="border border-[#3E2723]/30 bg-[#0B090A] p-6 md:p-8 relative overflow-hidden flex flex-col h-full min-h-[400px]">
+            <div className="flex justify-between items-start mb-4 z-10">
+                <div>
+                    <span className="font-mono text-[#660708] text-[10px] tracking-widest uppercase block mb-1">// Interactive</span>
+                    <h4 className="font-serif italic font-bold text-[#F4F1DE] text-xl">Engine Stress Test</h4>
+                </div>
+                <div className="text-right">
+                    <span className="font-mono text-[#F4F1DE]/40 text-[10px] tracking-widest block">ACTIVE ENTITIES</span>
+                    <span className="font-mono text-[#F4F1DE] text-2xl">{entities.length}</span>
+                </div>
             </div>
 
-            {/* -- NAVIGATION -- */}
-            <div className="fixed top-0 left-0 w-full z-40 px-6 py-6 flex justify-between items-center mix-blend-difference">
-                <button
-                    onClick={onBack}
-                    className="text-[#D4AF37] font-bold font-mono text-xs tracking-[0.3em] uppercase hover:text-white transition-colors"
-                >
-                    ← Back
-                </button>
-                <div className="w-2 h-2 bg-[#500000] rounded-full animate-pulse"></div>
-            </div>
-
-            {/* -- 1. HERO SECTION -- */}
-            <div className="relative h-[85vh] w-full overflow-hidden border-b border-[#D4AF37]/20">
-                <motion.div style={{ y }} className="absolute inset-0">
-                    <img
-                        src="/g.png"
-                        alt="Galaxy Wars Hero"
-                        className="w-full h-full object-cover opacity-60 filter grayscale"
+            {/* The "Game Board" */}
+            <div className="flex-1 border border-white/5 bg-[#111] relative overflow-hidden mb-6 cursor-crosshair rounded-sm" onClick={spawnEntity}>
+                {entities.length === 0 && (
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <span className="font-mono text-white/20 text-xs tracking-widest animate-pulse">CLICK TO SPAWN</span>
+                    </div>
+                )}
+                {entities.map(ent => (
+                    <motion.div
+                        key={ent.id}
+                        initial={{ opacity: 0, scale: 0 }}
+                        animate={{ opacity: 1, scale: ent.scale }}
+                        className="absolute w-3 h-3 bg-[#660708] rounded-sm shadow-[0_0_10px_#660708]"
+                        style={{ left: `${ent.x}%`, top: `${ent.y}%` }}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/50 to-black"></div>
-                </motion.div>
+                ))}
+            </div>
 
-                <div className="absolute bottom-0 left-0 w-full px-6 pb-12 z-10">
-                    <div className="font-mono text-[#D4AF37] text-xs tracking-widest mb-4">CASE STUDY // 001</div>
-                    <h1 className="text-[12vw] leading-[0.8] font-sans font-bold uppercase text-white tracking-tighter mix-blend-difference">
-                        GALAXY<span className="text-transparent" style={{ WebkitTextStroke: '2px #D4AF37' }}>WARS</span>
-                    </h1>
+            <div className="flex justify-between items-center z-10">
+                <p className="font-sans text-xs text-[#F4F1DE]/50 max-w-[200px]">
+                    Every dot represents a player, enemy, or bullet tracked by the game loop.
+                </p>
+                <button onClick={clearEngine} className="font-mono text-[10px] text-[#660708] hover:text-[#F4F1DE] tracking-widest uppercase transition-colors">
+                    [ Clear Memory ]
+                </button>
+            </div>
+        </div>
+    );
+};
+
+// =====================================================================
+// MAIN PAGE
+// =====================================================================
+
+const ProjectOverdrive = ({ onBack, onNext }) => {
+    useEffect(() => { window.scrollTo(0, 0); }, []);
+
+    return (
+        <div className="bg-[#F4F1DE] text-[#0B090A] min-h-screen font-sans selection:bg-[#660708] selection:text-[#F4F1DE] border-x border-[#3E2723]/20 max-w-[1800px] mx-auto relative">
+            
+            {/* TOP NAVIGATION */}
+            <div className="fixed top-0 w-full z-50 px-6 py-4 border-b border-[#3E2723]/20 bg-[#F4F1DE]/90 backdrop-blur-md flex justify-between items-center max-w-[1800px]">
+                <button onClick={onBack} className="text-[#0B090A] hover:text-[#660708] font-bold font-mono text-xs tracking-[0.3em] uppercase transition-colors">
+                    ← Main Directory
+                </button>
+                <div className="flex items-center gap-3">
+                    <span className="font-mono text-[10px] text-[#5D4037] tracking-widest uppercase">System Native</span>
+                    <span className="w-2 h-2 bg-[#660708] rounded-full animate-pulse"></span>
                 </div>
             </div>
 
-            {/* --- 2. THE DETAILS GRID --- */}
-            <div className="relative z-10 bg-black border-b border-[#D4AF37]/20">
-                <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-[#D4AF37]/20 border-b border-[#D4AF37]/20">
-                    <div className="p-8 text-center">
-                        <span className="block font-mono text-[#D4AF37] text-[10px] tracking-widest uppercase mb-2">Language</span>
-                        <span className="text-2xl font-sans font-bold">C++ 17</span>
-                    </div>
-                    <div className="p-8 text-center">
-                        <span className="block font-mono text-[#D4AF37] text-[10px] tracking-widest uppercase mb-2">Library</span>
-                        <span className="text-2xl font-sans font-bold">SFML 2.6</span>
-                    </div>
-                    <div className="p-8 text-center">
-                        <span className="block font-mono text-[#D4AF37] text-[10px] tracking-widest uppercase mb-2">Paradigm</span>
-                        <span className="text-2xl font-sans font-bold">OOP</span>
-                    </div>
-                    <div className="p-8 text-center bg-[#500000] text-white">
-                        <span className="block font-mono text-white/70 text-[10px] tracking-widest uppercase mb-2">Status</span>
-                        <span className="text-2xl font-sans font-bold">COMPLETE</span>
+            {/* FULL BLEED HORIZONTAL HERO */}
+            <header className="pt-16">
+                <div className="w-full h-[40vh] md:h-[60vh] bg-[#0B090A] relative border-b border-[#3E2723]/20 overflow-hidden">
+                    <img src="/g.png" alt="Galaxy Wars Gameplay" className="w-full h-full object-cover opacity-80 mix-blend-screen" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B090A] via-transparent to-transparent"></div>
+                    <div className="absolute bottom-6 right-6 bg-[#F4F1DE] text-[#0B090A] font-mono text-[10px] tracking-widest px-3 py-1">
+                        FIG 01: SYSTEM INITIALIZATION
                     </div>
                 </div>
-            </div>
 
-            {/* --- 3. MAIN CONTENT --- */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-12 px-6 py-32 max-w-[1800px] mx-auto">
-
-                {/* LEFT: THE MANIFESTO */}
-                <div className="md:col-span-8 space-y-32">
-
-                    {/* SECTION: INTRODUCTION */}
-                    <div>
-                        <h2 className="text-5xl md:text-7xl font-sans font-bold leading-none uppercase mb-12 text-[#e5e5e5]">
-                            No Unity. No Unreal. <br />
-                            <span className="text-[#D4AF37]">Just raw code.</span>
-                        </h2>
-                        <div className="font-goudy text-xl md:text-2xl text-white/70 leading-relaxed space-y-8 max-w-4xl border-l-2 border-[#500000] pl-8">
-                            <p>
-                                Modern game engines hide the complexity of rendering and memory management. I wanted to see the machine naked.
-                            </p>
-                            <p>
-                                <strong>Galaxy Wars</strong> is a C++ implementation of a classic arcade shooter. Every sprite movement, every collision check, and every frame update is manually orchestrated. There is no garbage collector to save you here—only correct pointer management or immediate segmentation faults.
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* SECTION 01: THE ARCHITECTURE */}
-                    <div className="border-l-2 border-[#500000] pl-8 py-2">
-                        <span className="font-mono text-[#D4AF37] text-xs tracking-widest mb-6 block">01 // THE SYSTEM ARCHITECTURE</span>
-                        <h3 className="text-4xl font-sans font-bold uppercase text-white mb-8">Polymorphic Entity Design</h3>
-
-                        <p className="font-sans font-light text-white/80 leading-relaxed max-w-3xl mb-12">
-                            The codebase is structured around a strict Object-Oriented hierarchy. The <code className="text-[#D4AF37] bg-white/5 px-1">Entity</code> abstract base class enforces a contract for `update()` and `render()` methods.
-                        </p>
-
-                        {/* DIAGRAM VISUALIZATION */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12">
-                            <div className="border border-white/20 p-6 bg-[#111]">
-                                <div className="font-mono text-[#D4AF37] text-xs mb-4">BASE CLASS</div>
-                                <div className="text-2xl font-bold mb-2">Entity</div>
-                                <ul className="text-xs font-mono text-white/50 space-y-1">
-                                    <li>- sf::Sprite sprite</li>
-                                    <li>- sf::Vector2f velocity</li>
-                                    <li>+ virtual void update()</li>
-                                </ul>
-                            </div>
-                            <div className="flex flex-col justify-center items-center text-[#500000]">
-                                <span className="font-mono text-xs">INHERITS FROM</span>
-                                <div className="h-full w-[1px] bg-[#500000] my-2"></div>
-                            </div>
-                            <div className="border border-white/20 p-6 bg-[#111]">
-                                <div className="font-mono text-[#D4AF37] text-xs mb-4">DERIVED CLASSES</div>
-                                <div className="space-y-4">
-                                    <div>
-                                        <div className="font-bold">Player</div>
-                                        <div className="text-xs text-white/50">Handles input & weapon state</div>
-                                    </div>
-                                    <div>
-                                        <div className="font-bold">Enemy</div>
-                                        <div className="text-xs text-white/50">AI pathfinding & patterns</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <p className="font-goudy text-white/70 leading-relaxed max-w-3xl">
-                            By storing all active objects in a single `std::vector&lt;Entity*&gt;`, the game loop can iterate through thousands of diverse objects (ships, bullets, particles) using a single polymorphic call. This creates a highly scalable architecture where new enemy types can be added without modifying the core engine loop.
+                {/* MODULAR TITLE DASHBOARD */}
+                <div className="grid grid-cols-1 md:grid-cols-12 border-b border-[#3E2723]/20">
+                    <div className="md:col-span-8 p-8 md:p-16 flex flex-col justify-center border-b md:border-b-0 md:border-r border-[#3E2723]/20">
+                        <span className="font-mono text-[#5D4037] text-xs tracking-[0.3em] uppercase block mb-6">CASE_FILE // 001</span>
+                        <h1 className="text-5xl md:text-7xl font-serif italic font-black uppercase text-[#0B090A] tracking-tighter leading-none mb-6">
+                            Engineered for <br/> raw performance.
+                        </h1>
+                        <p className="font-sans text-lg text-[#3E2723] leading-relaxed max-w-2xl">
+                            Modern games use pre-built engines like Unity. I wanted to see how the machine actually works. This is a custom-built arcade shooter where every laser, ship, and collision is calculated by hand.
                         </p>
                     </div>
-
-                    {/* SECTION 02: THE CHALLENGES (Memory & Math) */}
-                    <div className="border-l-2 border-[#500000] pl-8 py-2">
-                        <span className="font-mono text-[#D4AF37] text-xs tracking-widest mb-6 block">02 // ENGINEERING CHALLENGES</span>
-                        <h3 className="text-4xl font-sans font-bold uppercase text-white mb-8">The Memory Leaks & Delta Time</h3>
-
-                        <div className="space-y-12">
-                            <div>
-                                <h4 className="text-2xl font-goudy italic text-white mb-4">Problem 1: The Frame Rate Independence</h4>
-                                <p className="font-sans font-light text-white/80 leading-relaxed max-w-3xl">
-                                    Initially, game logic was tied to the CPU speed. On faster computers, the game ran at 2000 FPS, making the game unplayable. I implemented <strong>Delta Time (dt)</strong> integration, scaling all movement vectors by the time elapsed between frames.
-                                </p>
-                                <div className="mt-4 font-mono text-xs text-[#D4AF37] bg-black border border-white/10 p-4 inline-block">
-                                    position += velocity * dt; // Scaling physics by time
-                                </div>
-                            </div>
-
-                            <div>
-                                <h4 className="text-2xl font-goudy italic text-white mb-4">Problem 2: The "Zombie" Pointers</h4>
-                                <p className="font-sans font-light text-white/80 leading-relaxed max-w-3xl">
-                                    Deleting an object from a `std::vector` while iterating through it is a classic C++ trap that leads to undefined behavior. I implemented a "Mark and Sweep" algorithm: objects are flagged `isDead = true` during the update phase, and a separate clean-up pass safely removes them from memory using `std::remove_if`.
-                                </p>
-                            </div>
+                    <div className="md:col-span-4 bg-[#EAE6D5]/20 p-8 flex flex-col justify-center gap-6">
+                        <div className="border-b border-[#3E2723]/10 pb-4">
+                            <span className="block font-mono text-[#8D6E63] text-[9px] tracking-widest uppercase mb-1">Architecture</span>
+                            <span className="font-serif italic font-bold text-2xl text-[#0B090A]">Custom C++ Loop</span>
+                        </div>
+                        <div className="border-b border-[#3E2723]/10 pb-4">
+                            <span className="block font-mono text-[#8D6E63] text-[9px] tracking-widest uppercase mb-1">Graphics Library</span>
+                            <span className="font-serif italic font-bold text-2xl text-[#0B090A]">SFML 2.6</span>
+                        </div>
+                        <div>
+                            <span className="block font-mono text-[#8D6E63] text-[9px] tracking-widest uppercase mb-1">Status</span>
+                            <span className="font-serif italic font-bold text-2xl text-[#0B090A]">Deployed</span>
                         </div>
                     </div>
+                </div>
+            </header>
 
-                    {/* SECTION 03: VISUAL ENGINEERING */}
-                    <div className="border-l-2 border-[#500000] pl-8 py-2">
-                        <span className="font-mono text-[#D4AF37] text-xs tracking-widest mb-6 block">03 // VISUAL ENGINEERING</span>
-                        <h3 className="text-4xl font-sans font-bold uppercase text-white mb-8">Total Creative Control</h3>
-                        <p className="font-goudy text-xl text-white/70 leading-relaxed max-w-3xl mb-12">
+            <main>
+                {/* SECTION 1: LAYMAN TRANSLATION & WIDGET */}
+                <section className="grid grid-cols-1 md:grid-cols-12 border-b border-[#3E2723]/20 bg-[#F4F1DE]">
+                    <div className="md:col-span-6 p-8 md:p-16 flex flex-col justify-center border-b md:border-b-0 md:border-r border-[#3E2723]/20">
+                        <span className="font-mono text-[#660708] text-xs tracking-widest mb-4 block">01 // THE ARCHITECTURE</span>
+                        <h3 className="text-3xl md:text-4xl font-serif italic font-bold text-[#0B090A] mb-6">The "Everything" System</h3>
+                        <p className="font-sans font-light text-[#3E2723] leading-relaxed mb-6">
+                            In a game, you have hundreds of objects moving at once. Instead of writing separate rules for bullets, players, and enemies, I built a single "Master Template" (Polymorphism). 
+                        </p>
+                        <p className="font-sans font-light text-[#3E2723] leading-relaxed">
+                            The engine groups every item into one giant list and updates them all simultaneously, 60 times a second. This allows the game to scale massively without crashing the computer.
+                        </p>
+                    </div>
+                    <div className="md:col-span-6 bg-[#EAE6D5]/10 p-8 md:p-16">
+                        <EngineSimulator />
+                    </div>
+                </section>
+
+                {/* SECTION 2: THE CHAOS FRAME */}
+                <section className="border-b border-[#3E2723]/20 bg-[#0B090A] p-8 md:p-16 relative overflow-hidden">
+                    <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-12 items-center">
+                        <div className="w-full md:w-1/2 relative z-10 order-2 md:order-1">
+                            <img src="/work.png" alt="Bullet Hell Performance" className="w-full h-auto border border-white/20 shadow-2xl" />
+                            <div className="absolute -bottom-4 -right-4 bg-[#F4F1DE] text-[#0B090A] font-mono text-[10px] tracking-widest px-3 py-1">
+                                FIG 02: STRESS TEST
+                            </div>
+                        </div>
+                        <div className="w-full md:w-1/2 order-1 md:order-2 text-[#F4F1DE]">
+                            <span className="font-mono text-[#660708] text-xs tracking-widest mb-4 block">02 // PERFORMANCE</span>
+                            <h3 className="text-3xl md:text-4xl font-serif italic font-bold mb-6">Taking out the trash.</h3>
+                            <p className="font-sans font-light text-[#F4F1DE]/70 leading-relaxed mb-6">
+                                If you don't delete bullets after they leave the screen, the computer runs out of memory and crashes.
+                            </p>
+                            <p className="font-sans font-light text-[#F4F1DE]/70 leading-relaxed">
+                                I built a "Mark and Sweep" system. During combat, destroyed ships are silently flagged in the background. At the end of every frame, a cleanup crew safely deletes them from the system memory, keeping gameplay flawlessly smooth.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                {/* SECTION 3: VISUAL ENGINEERING (Light Theme Update) */}
+                <section className="grid grid-cols-1 lg:grid-cols-12 border-b border-[#3E2723]/20 bg-[#F4F1DE]">
+                    
+                    {/* TEXT ON LEFT */}
+                    <div className="lg:col-span-5 p-8 lg:p-16 flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-[#3E2723]/20">
+                        <span className="font-mono text-[#660708] text-xs tracking-widest mb-4 block">03 // VISUAL ENGINEERING</span>
+                        <h3 className="text-4xl lg:text-5xl font-serif italic font-bold text-[#0B090A] mb-6 leading-tight">
+                            Total Creative Control.
+                        </h3>
+                        <p className="font-sans font-light text-[#3E2723] leading-relaxed text-lg mb-8">
                             A System Architect must also be an artist. I designed every asset pixel-by-pixel to ensure the visual language matched the aggressive nature of the gameplay.
                         </p>
+                        <a href="https://github.com/coffeebrowncat/GalaxyWars" target="_blank" rel="noopener noreferrer" className="inline-block border border-[#3E2723] text-[#0B090A] hover:bg-[#0B090A] hover:text-[#F4F1DE] px-6 py-4 font-mono text-xs tracking-[0.3em] uppercase transition-colors text-center w-max">
+                            Inspect Repository ↗
+                        </a>
+                    </div>
 
-                        {/* THE ASSET GRID - AUTO FLOW DENSE fills gaps */}
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 auto-rows-[minmax(150px,auto)]">
+                    {/* LIGHT EDITORIAL ASSET GRID ON RIGHT */}
+                    <div className="lg:col-span-7 bg-[#EAE6D5]/30 relative p-8 lg:p-16 flex items-center justify-center">
+                        
+                        {/* Blueprint Grid Overlay */}
+                        <div className="absolute inset-0 bg-[linear-gradient(to_right,#3E272310_1px,transparent_1px),linear-gradient(to_bottom,#3E272310_1px,transparent_1px)] bg-[size:40px_40px]"></div>
 
-                            {/* 1. PLAYER (Standard Size) */}
+                        <div className="w-full max-w-2xl grid grid-cols-2 md:grid-cols-3 gap-4 relative z-10">
+                            
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 auto-rows-[minmax(150px,auto)] col-span-2 md:col-span-3">
+
                             <div className="aspect-square bg-[#050505] border border-white/10 flex flex-col items-center justify-center relative group overflow-hidden hover:border-[#D4AF37]/50 transition-colors">
                                 <div className="absolute top-3 left-3 font-mono text-[8px] text-[#D4AF37] tracking-widest">UNIT_01</div>
                                 <div className="relative z-10 p-4 transition-transform duration-500 group-hover:scale-110">
@@ -231,154 +248,31 @@ const ProjectOverdrive = ({ onBack, onNext }) => {
                                 </div>
                             </div>
 
-                        </div>
-                    </div>
-
-                    {/* SECTION 04: INTERFACE & ENVIRONMENTS (The missing screenshots) */}
-                    <div className="border-l-2 border-[#500000] pl-8 py-2">
-                        <span className="font-mono text-[#D4AF37] text-xs tracking-widest mb-6 block">04 // INTERFACE & ENVIRONMENTS</span>
-                        <h3 className="text-4xl font-sans font-bold uppercase text-white mb-8">The Graphic Terminal</h3>
-                        <p className="font-goudy text-xl text-white/70 leading-relaxed max-w-3xl mb-12">
-                            I hand-drew every background and UI element to mimic the aesthetic of a CRT terminal breach. The interface isn't just an overlay; it's a state machine that manages transitions between the Menu, Gameplay, and Leaderboard loops.
-                        </p>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                            {/* SCREEN 1: THE INPUT SYSTEM */}
-                            <div className="space-y-4">
-                                <div className="relative border border-white/10 group overflow-hidden">
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent z-10"></div>
-                                    <img
-                                        src="/system.png"
-                                        alt="System Breach UI"
-                                        className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-105"
-                                    />
-                                </div>
-                                <div className="flex justify-between items-start">
-                                    <span className="font-mono text-[#D4AF37] text-[10px] tracking-widest uppercase">
-                                        FIG A: STRING INPUT HANDLING
-                                    </span>
-                                    <p className="font-sans text-xs text-white/40 max-w-[200px] text-right">
-                                        Custom text-entry logic handling ASCII key codes and buffer limits.
-                                    </p>
-                                </div>
-                            </div>
-
-                            {/* SCREEN 2: THE ENGINE IN ACTION */}
-                            <div className="space-y-4">
-                                <div className="relative border border-white/10 group overflow-hidden">
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent z-10"></div>
-                                    <img
-                                        src="/work.png"
-                                        alt="Gameplay Loop"
-                                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                    />
-                                </div>
-                                <div className="flex justify-between items-start">
-                                    <span className="font-mono text-[#D4AF37] text-[10px] tracking-widest uppercase">
-                                        FIG B: RENDER PIPELINE
-                                    </span>
-                                    <p className="font-sans text-xs text-white/40 max-w-[200px] text-right">
-                                        Managing 100+ entities with collision checks against the custom starfield background.
-                                    </p>
-                                </div>
                             </div>
 
                         </div>
-                    </div>
-
-                    {/* SECTION 05: SYSTEM PERSISTENCE */}
-                    <div className="border-l-2 border-[#500000] pl-8 py-2">
-                        <span className="font-mono text-[#D4AF37] text-xs tracking-widest mb-4 block">05 // SYSTEM PERSISTENCE</span>
-                        <h3 className="text-4xl font-sans font-bold uppercase text-white mb-8">File I/O Serialization</h3>
-
-                        <p className="font-goudy text-white/70 leading-relaxed max-w-3xl mb-8">
-                            To ensure the legacy survives, I implemented a custom file handling system. High scores and pilot names are serialized and written to a protected local directory (`scores.dat`), allowing the leaderboard to persist between application restarts.
-                        </p>
-
-                        {/* The Proof: Mission Complete Screen */}
-                        <div className="relative group overflow-hidden border border-white/10 max-w-2xl">
-                            <div className="absolute top-3 left-3 z-10 font-mono text-[10px] text-[#D4AF37] bg-black/50 px-2 py-1 backdrop-blur-md">
-                                STATE: GAME_OVER // SCORE_SAVED
-                            </div>
-                            <img
-                                src="/comp.png"
-                                alt="Mission Complete Screen"
-                                className="w-full h-auto opacity-80 group-hover:opacity-100 transition-opacity duration-500"
-                            />
+                        
+                        <div className="absolute bottom-6 right-6 bg-[#F4F1DE] text-[#0B090A] font-mono text-[10px] tracking-widest px-3 py-1 border border-[#3E2723]/20 z-20">
+                            FIG 03: ASSET ENGINEERING
                         </div>
                     </div>
-
+                </section>
+            </main>
+    
+            {/* NEXT PROJECT FOOTER */}
+            <div onClick={onNext} className="bg-[#0B090A] text-[#F4F1DE] p-8 md:p-16 cursor-pointer hover:bg-[#211715] transition-colors duration-500 group">
+                <div className="flex justify-between items-end border-b border-[#F4F1DE]/20 pb-4 mb-8">
+                    <span className="font-mono text-xs tracking-[0.3em] text-[#F4F1DE]/50 uppercase">Next Deployment</span>
+                    <span className="font-mono text-xs tracking-widest text-[#F4F1DE]/50">002</span>
                 </div>
-
-                {/* RIGHT: STICKY METADATA */}
-                <div className="md:col-span-4 relative hidden md:block">
-                    <div className="sticky top-32 border-l border-[#D4AF37]/20 pl-12 space-y-16">
-
-                        {/* Summary */}
-                        <div>
-                            <span className="font-mono text-[#D4AF37] text-xs tracking-widest uppercase mb-4 block">Project Brief</span>
-                            <p className="font-goudy italic text-white/80 text-lg">
-                                "Build a scalable, real-time rendering engine and game loop using only C++ standard libraries and SFML."
-                            </p>
-                        </div>
-
-                        {/* Features List */}
-                        <div>
-                            <span className="font-mono text-[#D4AF37] text-xs tracking-widest uppercase mb-4 block">Core Features</span>
-                            <ul className="space-y-4 font-sans font-light text-sm text-white/70">
-                                <li className="flex items-center gap-3">
-                                    <div className="w-1 h-1 bg-[#D4AF37]"></div>
-                                    Dynamic Enemy Spawning
-                                </li>
-                                <li className="flex items-center gap-3">
-                                    <div className="w-1 h-1 bg-[#D4AF37]"></div>
-                                    AABB Collision Detection
-                                </li>
-                                <li className="flex items-center gap-3">
-                                    <div className="w-1 h-1 bg-[#D4AF37]"></div>
-                                    Parallax Starfield Background
-                                </li>
-                                <li className="flex items-center gap-3">
-                                    <div className="w-1 h-1 bg-[#D4AF37]"></div>
-                                    Local File Persistence (High Scores)
-                                </li>
-                            </ul>
-                        </div>
-
-                        {/* GitHub CTA */}
-                        <div className="pt-8 border-t border-[#D4AF37]/20">
-                            <a
-                                href="https://github.com/coffeebrowncat/GalaxyWars"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="block w-full py-6 border border-white/20 hover:bg-[#500000] hover:border-[#500000] transition-all group text-center"
-                            >
-                                <span className="font-mono text-s tracking-[0.3em] uppercase group-hover:text-white">
-                                    Access Repository
-                                </span>
-                            </a>
-                        </div>
-
-                    </div>
+                <div className="flex justify-between items-center">
+                    <h2 className="text-5xl md:text-[8vw] font-serif italic font-black uppercase leading-none group-hover:translate-x-4 transition-transform duration-500">
+                        FREQUENCY XX
+                    </h2>
+                    <span className="text-4xl opacity-0 group-hover:opacity-100 transition-opacity duration-500">→</span>
                 </div>
-
             </div>
-
-            {/* --- 4. FOOTER / NEXT --- */}
-            <div onClick={onNext}
-                className="bg-[#500000] text-white py-32 px-6 cursor-pointer hover:bg-black hover:text-[#D4AF37] transition-colors duration-500">
-                <div className="flex justify-between items-end border-b border-black/20 pb-4 mb-4">
-                    <span className="font-mono text-xs tracking-widest">NEXT CASE FILE</span>
-                    <span className="font-mono text-xs tracking-widest">02</span>
-                </div>
-                <h2 className="text-[12vw] font-bold uppercase leading-none">
-                    FREQUENCY XX
-                </h2>
-            </div>
-
         </div>
     );
 };
-
 export default ProjectOverdrive;
